@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitor de Equidad y Cobertura Política 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <style>
+    body { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .tab-btn.active { border-bottom: 2px solid #0f172a; color: #0f172a; font-weight: 600; }
+    .chart-box { width: 100%; height: 420px; }
+    .chart-box-sm { width: 100%; height: 340px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <!-- Header -->
+  <header class="bg-slate-900 text-white border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Análisis Estadístico de Cobertura Política</h1>
+          <span id="modeBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+            Cargando...
+          </span>
+        </div>
+        <p id="headerSubtitle" class="text-slate-400 text-sm mt-1">
+          Evaluación editorial longitudinal, tono/rol por actor, co-ocurrencias y equidad de cobertura.
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <label class="text-xs text-slate-400 uppercase tracking-wide">Ámbito:</label>
+        <select id="scopeFilter" class="bg-slate-800 text-white text-sm rounded-lg px-3 py-1.5 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <option value="all">Todos (Top 30)</option>
+          <option value="tucuman">Solo Tucumán</option>
+          <option value="nacional">Solo Nacional</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sample validation callout -->
+  <div id="sampleBanner" class="hidden bg-amber-50 border-b border-amber-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 text-xs sm:text-sm text-amber-900 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <strong>Modo Prototipo de Validación:</strong> Estás viendo una muestra aleatoria estratificada por mes para auditar la precisión del catálogo Top 30 y el criterio de tono antes de procesar el 100%.
+      </div>
+      <button onclick="switchTab('auditor')" class="text-amber-950 font-semibold underline hover:text-amber-700">
+        Ir al Auditor de Titulares →
+      </button>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-6 overflow-x-auto text-sm text-slate-500">
+      <button data-tab="equidad" class="tab-btn active py-3.5 whitespace-nowrap">1. Equidad y Tono</button>
+      <button data-tab="evolucion" class="tab-btn py-3.5 whitespace-nowrap">2. Evolución Mensual</button>
+      <button data-tab="cruces" class="tab-btn py-3.5 whitespace-nowrap">3. Red y Matriz de Cruces</button>
+      <button data-tab="auditor" class="tab-btn py-3.5 whitespace-nowrap">4. Auditor de Titulares</button>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- KPI Strip -->
+    <section id="kpiGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"></section>
+
+    <!-- TAB 1: EQUIDAD Y TONO -->
+    <section id="tab-equidad" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Quadrant Scatter -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="font-semibold text-slate-900">Cuadrante de Equidad: Volumen vs. Tono Neto</h2>
+              <p class="text-xs text-slate-500">Eje X: menciones editoriales · Eje Y: Tono Neto (%Pos − %Neg) · Tamaño: mediana de vistas (secundario)</p>
+            </div>
+          </div>
+          <div id="chartQuadrant" class="chart-box"></div>
+        </div>
+
+        <!-- Tone Composition Bar -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="font-semibold text-slate-900">Balance de Tono y Rol Editorial (Top 15)</h2>
+              <p class="text-xs text-slate-500">Proporción positivo/proactivo, neutro y negativo/pasivo por dirigente</p>
+            </div>
+            <select id="toneSort" class="text-xs border border-slate-200 rounded-md px-2 py-1 bg-slate-50">
+              <option value="volume">Ordenar por volumen</option>
+              <option value="net_desc">Mejor tono neto</option>
+              <option value="net_asc">Peor tono neto</option>
+            </select>
+          </div>
+          <div id="chartToneBars" class="chart-box"></div>
+        </div>
+      </div>
+
+      <!-- Entity Ranking Table -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-semibold text-slate-900">Tabla Comparativa de Equidad Editorial</h2>
+            <p class="text-xs text-slate-500">Haz clic en cualquier dirigente para auditar sus titulares. Las páginas vistas figuran como referencia secundaria.</p>
+          </div>
+          <div class="text-xs text-slate-500 flex items-center gap-3">
+            <span><span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1"></span>Positivo/Proactivo</span>
+            <span><span class="inline-block w-2.5 h-2.5 rounded-full bg-slate-400 mr-1"></span>Neutro</span>
+            <span><span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500 mr-1"></span>Negativo/Pasivo</span>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">#</th>
+                <th class="px-4 py-3">Personalidad Política</th>
+                <th class="px-4 py-3">Ámbito</th>
+                <th class="px-4 py-3 text-right">Menciones</th>
+                <th class="px-4 py-3 text-right">Share</th>
+                <th class="px-4 py-3 w-48">Distribución Tono</th>
+                <th class="px-4 py-3 text-right">Tono Neto</th>
+                <th class="px-4 py-3 text-right text-slate-400 font-medium">Mediana Vistas*</th>
+                <th class="px-4 py-3 text-right text-slate-400 font-medium">Vistas Totales*</th>
+              </tr>
+            </thead>
+            <tbody id="entityTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: EVOLUCIÓN MENSUAL -->
+    <section id="tab-evolucion" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-semibold text-slate-900">Evolución Longitudinal por Dirigente (Mes a Mes)</h2>
+            <p class="text-xs text-slate-500">Selecciona dirigentes para comparar su protagonismo y tono a lo largo del año 2026</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="monthlyMetric" class="text-xs border border-slate-200 rounded-md px-2.5 py-1.5 bg-slate-50">
+              <option value="count">Cantidad de menciones</option>
+              <option value="net_tone">Tono Neto mensual</option>
+              <option value="views">Vistas acumuladas (secundario)</option>
+            </select>
+          </div>
+        </div>
+        <div id="entityCheckboxes" class="flex flex-wrap gap-1.5 mb-4"></div>
+        <div id="chartMonthlyLines" class="chart-box"></div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="mb-3">
+          <h2 class="font-semibold text-slate-900">Volumen Mensual Agregado y Balance de Tono Global</h2>
+          <p class="text-xs text-slate-500">Total de menciones clasificadas por mes desglosadas según tratamiento editorial</p>
+        </div>
+        <div id="chartMonthlyGlobal" class="chart-box-sm"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CRUCES / CO-OCURRENCIAS -->
+    <section id="tab-cruces" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="mb-3">
+            <h2 class="font-semibold text-slate-900">Red de Co-ocurrencias (Grafo de Vínculos)</h2>
+            <p class="text-xs text-slate-500">
+              Nodos = volumen y tono neto · Aristas:
+              <span class="text-rose-600 font-medium">Rojo = confrontación/crítica</span>,
+              <span class="text-emerald-600 font-medium">Verde = gestión/alianza</span>,
+              <span class="text-slate-500 font-medium">Gris = neutro/mixto</span>
+            </p>
+          </div>
+          <div id="chartNetwork" class="chart-box"></div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="font-semibold text-slate-900">Matriz de Cruces entre Dirigentes</h2>
+              <p class="text-xs text-slate-500">Frecuencia con la que aparecen juntos en un mismo titular (o afinidad PMI)</p>
+            </div>
+            <select id="matrixMetric" class="text-xs border border-slate-200 rounded-md px-2 py-1 bg-slate-50">
+              <option value="count">Frecuencia (cruces)</option>
+              <option value="pmi">PMI (afinidad específica)</option>
+            </select>
+          </div>
+          <div id="chartHeatmap" class="chart-box"></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200">
+          <h2 class="font-semibold text-slate-900">Pares con Mayor Co-ocurrencia</h2>
+          <p class="text-xs text-slate-500">Haz clic en cualquier par para ver exactamente los titulares donde aparecieron juntos</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Par de Dirigentes</th>
+                <th class="px-4 py-3 text-right">Cruces</th>
+                <th class="px-4 py-3 text-right">PMI</th>
+                <th class="px-4 py-3">Dinámica Predominante</th>
+                <th class="px-4 py-3 text-right text-slate-400">Vistas Prom.*</th>
+                <th class="px-4 py-3 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="pairsTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AUDITOR DE TITULARES -->
+    <section id="tab-auditor" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <input id="auditSearch" type="text" placeholder="Buscar texto en titular..." class="lg:col-span-2 text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <select id="auditEntity" class="text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+            <option value="">Todos los políticos</option>
+          </select>
+          <select id="auditTone" class="text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+            <option value="">Todos los tonos</option>
+            <option value="positivo_proactivo">Positivo / Proactivo</option>
+            <option value="neutro">Neutro</option>
+            <option value="negativo_pasivo">Negativo / Pasivo</option>
+          </select>
+          <select id="auditMonth" class="text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+            <option value="">Todos los meses</option>
+          </select>
+          <select id="auditSort" class="text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+            <option value="date_desc">Más recientes</option>
+            <option value="views_desc">Más vistos (pageViews)</option>
+            <option value="mentions_desc">Más políticos juntos</option>
+          </select>
+        </div>
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <div class="flex items-center gap-4">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input id="auditOnlyMentions" type="checkbox" checked class="rounded text-sky-600" />
+              <span>Mostrar solo titulares con políticos del Top 30</span>
+            </label>
+            <span id="auditPairChip" class="hidden inline-flex items-center gap-1.5 bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-full font-medium">
+              <span id="auditPairLabel"></span>
+              <button onclick="clearPairFilter()" class="hover:text-sky-950 font-bold">×</button>
+            </span>
+          </div>
+          <div id="auditCounter" class="font-medium text-slate-700"></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3 w-28">Fecha</th>
+                <th class="px-4 py-3">Titular</th>
+                <th class="px-4 py-3 w-80">Entidades, Tono/Rol y Evidencia</th>
+                <th class="px-4 py-3 text-right w-24 text-slate-400">Vistas*</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-xs text-slate-400 flex flex-wrap justify-between gap-2 border-t border-slate-200 mt-8">
+    <span id="footerMeta"></span>
+    <span>* Métrica de audiencia (pageViewsTotal) incluida solo como referencia contextual secundaria al análisis editorial.</span>
+  </footer>
+
+  <!-- Load embedded report_data.js so it works via file:// as well as HTTP -->
+  <script src="./report_data.js"></script>
+  <script>
+    const MONTH_NAMES = {
+      '01': 'Ene', '02': 'Feb', '03': 'Mar', '04': 'Abr', '05': 'May', '06': 'Jun',
+      '07': 'Jul', '08': 'Ago', '09': 'Sep', '10': 'Oct', '11': 'Nov', '12': 'Dic'
+    };
+    const TONE_META = {
+      positivo_proactivo: { label: 'Positivo / Proactivo', short: 'Pos', color: '#10b981', badge: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+      neutro: { label: 'Neutro', short: 'Neu', color: '#94a3b8', badge: 'bg-slate-100 text-slate-700 border-slate-200' },
+      negativo_pasivo: { label: 'Negativo / Pasivo', short: 'Neg', color: '#f43f5e', badge: 'bg-rose-50 text-rose-800 border-rose-200' }
+    };
+    const DYN_META = {
+      confrontacion: { label: 'Confrontación / Crítica', color: '#f43f5e', badge: 'bg-rose-50 text-rose-700 border-rose-200' },
+      gestion_alianza: { label: 'Gestión / Alianza', color: '#10b981', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+      neutra_mixta: { label: 'Neutra / Mixta', color: '#64748b', badge: 'bg-slate-100 text-slate-700 border-slate-200' }
+    };
+
+    let DATA = null;
+    let currentTab = 'equidad';
+    let selectedScope = 'all';
+    let selectedMonthlyIds = new Set();
+    let activePairFilter = null; // [idA, idB]
+    const charts = {};
+
+    function fmtNum(n) { return Number(n || 0).toLocaleString('es-AR'); }
+    function fmtMonth(ym) { const [, m] = ym.split('-'); return MONTH_NAMES[m] || ym; }
+    function toneColor(net) {
+      if (net >= 15) return '#10b981';
+      if (net <= -15) return '#f43f5e';
+      return '#64748b';
+    }
+
+    function getFilteredEntities() {
+      if (!DATA) return [];
+      return DATA.entities.filter(e => selectedScope === 'all' || e.scope === selectedScope);
+    }
+
+    function initChart(domId) {
+      if (charts[domId]) return charts[domId];
+      const el = document.getElementById(domId);
+      if (!el) return null;
+      charts[domId] = echarts.init(el);
+      return charts[domId];
+    }
+
+    window.addEventListener('resize', () => {
+      Object.values(charts).forEach(c => c && c.resize());
+    });
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tab}`));
+      setTimeout(() => {
+        if (tab === 'equidad') renderEquidad();
+        if (tab === 'evolucion') renderEvolucion();
+        if (tab === 'cruces') renderCruces();
+        if (tab === 'auditor') renderAuditor();
+        Object.values(charts).forEach(c => c && c.resize());
+      }, 20);
+    }
+
+    function filterAuditorByEntity(entityId) {
+      activePairFilter = null;
+      document.getElementById('auditPairChip').classList.add('hidden');
+      document.getElementById('auditEntity').value = entityId;
+      document.getElementById('auditOnlyMentions').checked = true;
+      switchTab('auditor');
+    }
+
+    function filterAuditorByPair(idA, nameA, idB, nameB) {
+      activePairFilter = [idA, idB];
+      document.getElementById('auditEntity').value = '';
+      document.getElementById('auditTone').value = '';
+      document.getElementById('auditOnlyMentions').checked = true;
+      document.getElementById('auditPairLabel').textContent = `Cruce: ${nameA} + ${nameB}`;
+      document.getElementById('auditPairChip').classList.remove('hidden');
+      switchTab('auditor');
+    }
+
+    function clearPairFilter() {
+      activePairFilter = null;
+      document.getElementById('auditPairChip').classList.add('hidden');
+      renderAuditor();
+    }
+
+    function renderHeaderAndKPIs() {
+      const m = DATA.meta;
+      const s = DATA.summary;
+      const isSample = m.mode === 'sample';
+      const pct = ((m.analyzed_articles / m.total_dataset_articles) * 100).toFixed(1);
+
+      const badge = document.getElementById('modeBadge');
+      if (isSample) {
+        badge.textContent = `Prototipo ${pct}% (${fmtNum(m.analyzed_articles)} titulares)`;
+        document.getElementById('sampleBanner').classList.remove('hidden');
+      } else {
+        badge.textContent = `Análisis Completo 100% (${fmtNum(m.analyzed_articles)} titulares)`;
+        badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+      }
+
+      document.getElementById('headerSubtitle').textContent =
+        `Período: ${m.date_range.min} al ${m.date_range.max} · Catálogo Top ${m.entities_count} dirigentes · Modelo: ${m.model}`;
+      document.getElementById('footerMeta').textContent =
+        `Generado: ${new Date(m.report_generated_at).toLocaleString('es-AR')} · Prompt ${m.prompt_version} · Base: ${fmtNum(m.total_dataset_articles)} titulares únicos`;
+
+      const kpis = [
+        { label: 'Titulares Analizados', value: fmtNum(s.analyzed_articles), sub: `de ${fmtNum(s.total_dataset_articles)} totales` },
+        { label: 'Cobertura Top 30', value: `${s.coverage_rate_pct}%`, sub: `${fmtNum(s.articles_with_mentions)} titulares con mención` },
+        { label: 'Total de Menciones', value: fmtNum(s.total_mentions), sub: `${s.global_tone.positivo_proactivo} Pos · ${s.global_tone.neutro} Neu · ${s.global_tone.negativo_pasivo} Neg` },
+        {
+          label: 'Tono Neto Global',
+          value: (s.global_net_tone > 0 ? '+' : '') + s.global_net_tone,
+          sub: 'escala [-100 a +100]',
+          colorClass: s.global_net_tone >= 10 ? 'text-emerald-600' : s.global_net_tone <= -10 ? 'text-rose-600' : 'text-slate-800'
+        },
+        { label: 'Índice de Gini (Equidad)', value: s.equity.gini.toFixed(2), sub: `Top 3 concentra ${s.equity.top3_share_pct}%` },
+        { label: 'Mediana de Vistas*', value: fmtNum(s.audience_secondary.median_views), sub: `Total muestra: ${fmtNum(s.audience_secondary.total_views)}`, muted: true }
+      ];
+
+      document.getElementById('kpiGrid').innerHTML = kpis.map(k => `
+        <div class="bg-white rounded-xl border ${k.muted ? 'border-slate-200/70 bg-slate-50/70' : 'border-slate-200'} p-4 shadow-sm">
+          <div class="text-xs font-medium ${k.muted ? 'text-slate-400' : 'text-slate-500'}">${k.label}</div>
+          <div class="text-2xl font-bold mt-1 ${k.colorClass || (k.muted ? 'text-slate-600' : 'text-slate-900')}">${k.value}</div>
+          <div class="text-[11px] text-slate-400 mt-0.5 truncate" title="${k.sub}">${k.sub}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderEquidad() {
+      const ents = getFilteredEntities().filter(e => e.total_mentions > 0);
+      const allScoped = getFilteredEntities();
+
+      // 1. Quadrant Scatter
+      const cQuad = initChart('chartQuadrant');
+      const maxViews = Math.max(1, ...ents.map(e => e.median_views));
+      const avgVol = ents.length ? ents.reduce((s, e) => s + e.total_mentions, 0) / ents.length : 0;
+
+      cQuad.setOption({
+        tooltip: {
+          trigger: 'item',
+          formatter: p => {
+            const e = p.data.entity;
+            return `<div class="text-xs">
+              <div class="font-bold text-sm mb-1">${e.canonical_name}</div>
+              <div>Menciones: <b>${e.total_mentions}</b> (${e.share_of_voice}%)</div>
+              <div>Tono Neto: <b>${e.net_tone > 0 ? '+' : ''}${e.net_tone}</b></div>
+              <div>Pos ${e.pct_positivo}% · Neu ${e.pct_neutro}% · Neg ${e.pct_negativo}%</div>
+              <div class="text-slate-400 mt-1">Mediana vistas*: ${fmtNum(e.median_views)}</div>
+            </div>`;
+          }
+        },
+        grid: { left: 52, right: 24, top: 28, bottom: 44 },
+        xAxis: { name: 'Menciones', nameLocation: 'middle', nameGap: 28, splitLine: { lineStyle: { type: 'dashed' } } },
+        yAxis: { name: 'Tono Neto', min: -100, max: 100, splitLine: { lineStyle: { type: 'dashed' } } },
+        series: [{
+          type: 'scatter',
+          data: ents.map(e => ({
+            value: [e.total_mentions, e.net_tone],
+            entity: e,
+            symbolSize: 12 + Math.sqrt(e.median_views / maxViews) * 24,
+            itemStyle: { color: toneColor(e.net_tone), opacity: 0.85, borderColor: '#fff', borderWidth: 1.5 }
+          })),
+          label: {
+            show: true,
+            position: 'top',
+            fontSize: 10,
+            color: '#334155',
+            formatter: p => p.data.entity.canonical_name.split(' ').slice(-1)[0]
+          },
+          markLine: {
+            silent: true,
+            symbol: 'none',
+            lineStyle: { color: '#94a3b8', type: 'dashed', width: 1 },
+            data: [{ yAxis: 0 }, { xAxis: Number(avgVol.toFixed(1)) }]
+          }
+        }]
+      }, true);
+
+      cQuad.off('click');
+      cQuad.on('click', p => { if (p.data?.entity) filterAuditorByEntity(p.data.entity.entity_id); });
+
+      // 2. Stacked 100% Tone Bar Chart
+      const sortMode = document.getElementById('toneSort').value;
+      const top15 = [...ents].sort((a, b) => {
+        if (sortMode === 'net_desc') return b.net_tone - a.net_tone;
+        if (sortMode === 'net_asc') return a.net_tone - b.net_tone;
+        return b.total_mentions - a.total_mentions;
+      }).slice(0, 15).reverse();
+
+      const cBars = initChart('chartToneBars');
+      cBars.setOption({
+        tooltip: {
+          trigger: 'axis',
+          axisPointer: { type: 'shadow' },
+          formatter: params => {
+            const idx = params[0].dataIndex;
+            const e = top15[idx];
+            return `<b>${e.canonical_name}</b> (${e.total_mentions} menciones)<br/>
+              Positivo/Proactivo: <b>${e.positivo_proactivo}</b> (${e.pct_positivo}%)<br/>
+              Neutro: <b>${e.neutro}</b> (${e.pct_neutro}%)<br/>
+              Negativo/Pasivo: <b>${e.negativo_pasivo}</b> (${e.pct_negativo}%)<br/>
+              Tono Neto: <b>${e.net_tone > 0 ? '+' : ''}${e.net_tone}</b>`;
+          }
+        },
+        legend: { bottom: 0, textStyle: { fontSize: 11 } },
+        grid: { left: 135, right: 20, top: 10, bottom: 32 },
+        xAxis: { type: 'value', max: 100, axisLabel: { formatter: '{value}%' } },
+        yAxis: {
+          type: 'category',
+          data: top15.map(e => `${e.canonical_name} (${e.total_mentions})`),
+          axisLabel: { fontSize: 11 }
+        },
+        series: [
+          { name: 'Positivo/Proactivo', type: 'bar', stack: 'tone', data: top15.map(e => e.pct_positivo), itemStyle: { color: '#10b981' } },
+          { name: 'Neutro', type: 'bar', stack: 'tone', data: top15.map(e => e.pct_neutro), itemStyle: { color: '#cbd5e1' } },
+          { name: 'Negativo/Pasivo', type: 'bar', stack: 'tone', data: top15.map(e => e.pct_negativo), itemStyle: { color: '#f43f5e' } }
+        ]
+      }, true);
+
+      // 3. Entity Table
+      const tbody = document.getElementById('entityTableBody');
+      tbody.innerHTML = allScoped.map((e, i) => {
+        const netCls = e.net_tone >= 15 ? 'text-emerald-700 bg-emerald-50' : e.net_tone <= -15 ? 'text-rose-700 bg-rose-50' : 'text-slate-700 bg-slate-100';
+        return `
+          <tr class="hover:bg-sky-50/50 cursor-pointer transition-colors" onclick="filterAuditorByEntity('${e.entity_id}')">
+            <td class="px-4 py-2.5 text-slate-400 text-xs">${i + 1}</td>
+            <td class="px-4 py-2.5">
+              <div class="font-medium text-slate-900">${e.canonical_name}</div>
+              <div class="text-xs text-slate-400">${e.role_title} · ${e.political_space}</div>
+            </td>
+            <td class="px-4 py-2.5">
+              <span class="text-xs px-2 py-0.5 rounded-full border ${e.scope === 'tucuman' ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-indigo-50 text-indigo-700 border-indigo-200'}">
+                ${e.scope === 'tucuman' ? 'Tucumán' : 'Nacional'}
+              </span>
+            </td>
+            <td class="px-4 py-2.5 text-right font-semibold">${e.total_mentions}</td>
+            <td class="px-4 py-2.5 text-right text-slate-600">${e.share_of_voice}%</td>
+            <td class="px-4 py-2.5">
+              ${e.total_mentions > 0 ? `
+                <div class="w-full h-2.5 rounded-full overflow-hidden flex bg-slate-100">
+                  <div style="width:${e.pct_positivo}%" class="bg-emerald-500"></div>
+                  <div style="width:${e.pct_neutro}%" class="bg-slate-300"></div>
+                  <div style="width:${e.pct_negativo}%" class="bg-rose-500"></div>
+                </div>
+                <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                  <span>+${e.positivo_proactivo}</span><span>=${e.neutro}</span><span>-${e.negativo_pasivo}</span>
+                </div>
+              ` : '<span class="text-xs text-slate-300">Sin menciones en esta muestra</span>'}
+            </td>
+            <td class="px-4 py-2.5 text-right">
+              <span class="text-xs font-semibold px-2 py-0.5 rounded ${netCls}">
+                ${e.total_mentions > 0 ? ((e.net_tone > 0 ? '+' : '') + e.net_tone) : '—'}
+              </span>
+            </td>
+            <td class="px-4 py-2.5 text-right text-slate-500 text-xs">${e.total_mentions > 0 ? fmtNum(e.median_views) : '—'}</td>
+            <td class="px-4 py-2.5 text-right text-slate-400 text-xs">${e.total_mentions > 0 ? fmtNum(e.total_views) : '—'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderEvolucion() {
+      const ents = getFilteredEntities().filter(e => e.total_mentions > 0);
+      if (selectedMonthlyIds.size === 0) {
+        ents.slice(0, 6).forEach(e => selectedMonthlyIds.add(e.entity_id));
+      }
+
+      const box = document.getElementById('entityCheckboxes');
+      box.innerHTML = ents.slice(0, 18).map(e => {
+        const active = selectedMonthlyIds.has(e.entity_id);
+        return `<button onclick="toggleMonthlyEntity('${e.entity_id}')" class="text-xs px-2.5 py-1 rounded-full border transition ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'}">
+          ${e.canonical_name} (${e.total_mentions})
+        </button>`;
+      }).join('');
+
+      const metric = document.getElementById('monthlyMetric').value;
+      const months = DATA.meta.months;
+      const chosen = ents.filter(e => selectedMonthlyIds.has(e.entity_id));
+
+      const cLines = initChart('chartMonthlyLines');
+      cLines.setOption({
+        tooltip: { trigger: 'axis' },
+        legend: { bottom: 0, type: 'scroll' },
+        grid: { left: 50, right: 20, top: 20, bottom: 45 },
+        xAxis: { type: 'category', data: months.map(fmtMonth) },
+        yAxis: {
+          type: 'value',
+          min: metric === 'net_tone' ? -100 : 0,
+          max: metric === 'net_tone' ? 100 : undefined
+        },
+        series: chosen.map(e => ({
+          name: e.canonical_name,
+          type: 'line',
+          smooth: 0.2,
+          connectNulls: true,
+          symbolSize: 7,
+          data: e.monthly.map(m => m[metric])
+        }))
+      }, true);
+
+      // Global monthly stacked tone
+      const mg = DATA.monthly_global;
+      const cGlobal = initChart('chartMonthlyGlobal');
+      cGlobal.setOption({
+        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+        legend: { bottom: 0 },
+        grid: { left: 48, right: 48, top: 20, bottom: 40 },
+        xAxis: { type: 'category', data: mg.map(x => fmtMonth(x.month)) },
+        yAxis: [
+          { type: 'value', name: 'Menciones' },
+          { type: 'value', name: 'Tono Neto', min: -100, max: 100 }
+        ],
+        series: [
+          { name: 'Positivo/Proactivo', type: 'bar', stack: 'm', data: mg.map(x => x.positivo_proactivo), itemStyle: { color: '#10b981' } },
+          { name: 'Neutro', type: 'bar', stack: 'm', data: mg.map(x => x.neutro), itemStyle: { color: '#cbd5e1' } },
+          { name: 'Negativo/Pasivo', type: 'bar', stack: 'm', data: mg.map(x => x.negativo_pasivo), itemStyle: { color: '#f43f5e' } },
+          { name: 'Tono Neto Global', type: 'line', yAxisIndex: 1, data: mg.map(x => x.net_tone), lineStyle: { width: 2.5, color: '#0f172a' }, itemStyle: { color: '#0f172a' } }
+        ]
+      }, true);
+    }
+
+    function toggleMonthlyEntity(id) {
+      if (selectedMonthlyIds.has(id)) selectedMonthlyIds.delete(id);
+      else selectedMonthlyIds.add(id);
+      renderEvolucion();
+    }
+
+    function renderCruces() {
+      const scopedIds = new Set(getFilteredEntities().map(e => e.entity_id));
+      const pairs = DATA.cooccurrences.filter(p => scopedIds.has(p.entity_a) && scopedIds.has(p.entity_b));
+      const entMap = new Map(DATA.entities.map(e => [e.entity_id, e]));
+
+      // 1. Force Network Graph
+      const nodeIds = new Set();
+      pairs.forEach(p => { nodeIds.add(p.entity_a); nodeIds.add(p.entity_b); });
+      const nodes = Array.from(nodeIds).map(id => {
+        const e = entMap.get(id);
+        return {
+          id,
+          name: e.canonical_name,
+          value: e.total_mentions,
+          symbolSize: Math.min(52, 16 + Math.sqrt(e.total_mentions) * 5.5),
+          itemStyle: { color: toneColor(e.net_tone), borderColor: '#fff', borderWidth: 2 },
+          label: { show: true, fontSize: 11, color: '#1e293b' }
+        };
+      });
+
+      const links = pairs.map(p => ({
+        source: p.entity_a,
+        target: p.entity_b,
+        value: p.count,
+        pair: p,
+        lineStyle: {
+          width: Math.min(10, 1.5 + p.count * 1.4),
+          color: DYN_META[p.dominant_dynamic]?.color || '#94a3b8',
+          opacity: 0.75,
+          curveness: 0.1
+        }
+      }));
+
+      const cNet = initChart('chartNetwork');
+      if (nodes.length === 0) {
+        cNet.clear();
+        cNet.setOption({ title: { text: 'Sin cruces en este filtro', left: 'center', top: 'middle', textStyle: { color: '#94a3b8', fontSize: 14 } } });
+      } else {
+        cNet.setOption({
+          tooltip: {
+            formatter: p => {
+              if (p.dataType === 'edge') {
+                const pr = p.data.pair;
+                return `<b>${pr.name_a} ↔ ${pr.name_b}</b><br/>Cruces: <b>${pr.count}</b> · PMI: <b>${pr.pmi}</b><br/>Dinámica: ${DYN_META[pr.dominant_dynamic].label}`;
+              }
+              const e = entMap.get(p.data.id);
+              return `<b>${e.canonical_name}</b><br/>Menciones: ${e.total_mentions} · Tono Neto: ${e.net_tone}`;
+            }
+          },
+          series: [{
+            type: 'graph',
+            layout: 'force',
+            roam: true,
+            draggable: true,
+            data: nodes,
+            links,
+            force: { repulsion: 260, edgeLength: [70, 160] },
+            emphasis: { focus: 'adjacency' }
+          }]
+        }, true);
+        cNet.off('click');
+        cNet.on('click', p => {
+          if (p.dataType === 'edge' && p.data.pair) {
+            const pr = p.data.pair;
+            filterAuditorByPair(pr.entity_a, pr.name_a, pr.entity_b, pr.name_b);
+          }
+        });
+      }
+
+      // 2. Heatmap Matrix (top 12 entities participating in co-occurrences)
+      const metric = document.getElementById('matrixMetric').value;
+      const topEnts = getFilteredEntities().filter(e => nodeIds.has(e.entity_id)).slice(0, 12);
+      const idxMap = new Map(topEnts.map((e, i) => [e.entity_id, i]));
+      const heatData = [];
+      let maxVal = 1;
+      for (const p of pairs) {
+        const ia = idxMap.get(p.entity_a);
+        const ib = idxMap.get(p.entity_b);
+        if (ia === undefined || ib === undefined) continue;
+        const v = p[metric];
+        if (v > maxVal) maxVal = v;
+        heatData.push([ia, ib, v, p]);
+        heatData.push([ib, ia, v, p]);
+      }
+
+      const cHeat = initChart('chartHeatmap');
+      if (topEnts.length === 0) {
+        cHeat.clear();
+        cHeat.setOption({ title: { text: 'Sin cruces suficientes', left: 'center', top: 'middle', textStyle: { color: '#94a3b8', fontSize: 14 } } });
+      } else {
+        const shortLabels = topEnts.map(e => e.canonical_name.split(' ').slice(-1)[0]);
+        cHeat.setOption({
+          tooltip: {
+            formatter: p => {
+              const pr = p.data[3];
+              return `<b>${pr.name_a} ↔ ${pr.name_b}</b><br/>Cruces: <b>${pr.count}</b> · PMI: <b>${pr.pmi}</b>`;
+            }
+          },
+          grid: { left: 95, right: 20, top: 15, bottom: 85 },
+          xAxis: { type: 'category', data: shortLabels, axisLabel: { rotate: 45, fontSize: 11 } },
+          yAxis: { type: 'category', data: shortLabels, axisLabel: { fontSize: 11 } },
+          visualMap: { min: 0, max: maxVal, show: false, inRange: { color: ['#e0f2fe', '#0284c7', '#0f172a'] } },
+          series: [{
+            type: 'heatmap',
+            data: heatData,
+            label: { show: true, fontSize: 10, formatter: p => p.data[2] }
+          }]
+        }, true);
+        cHeat.off('click');
+        cHeat.on('click', p => {
+          const pr = p.data?.[3];
+          if (pr) filterAuditorByPair(pr.entity_a, pr.name_a, pr.entity_b, pr.name_b);
+        });
+      }
+
+      // 3. Pairs Table
+      document.getElementById('pairsTableBody').innerHTML = pairs.length ? pairs.slice(0, 25).map(p => {
+        const dm = DYN_META[p.dominant_dynamic] || DYN_META.neutra_mixta;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-2.5 font-medium text-slate-900">${p.name_a} <span class="text-slate-400">↔</span> ${p.name_b}</td>
+            <td class="px-4 py-2.5 text-right font-semibold">${p.count}</td>
+            <td class="px-4 py-2.5 text-right text-slate-600">${p.pmi}</td>
+            <td class="px-4 py-2.5"><span class="text-xs px-2 py-0.5 rounded-full border ${dm.badge}">${dm.label}</span></td>
+            <td class="px-4 py-2.5 text-right text-xs text-slate-400">${fmtNum(p.avg_views)}</td>
+            <td class="px-4 py-2.5 text-right">
+              <button onclick="filterAuditorByPair('${p.entity_a}','${p.name_a.replace(/'/g,"\\'")}','${p.entity_b}','${p.name_b.replace(/'/g,"\\'")}')" class="text-xs font-semibold text-sky-700 hover:underline">
+                Ver titulares →
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('') : `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">No se registraron co-ocurrencias para el filtro seleccionado.</td></tr>`;
+    }
+
+    function renderAuditor() {
+      const q = document.getElementById('auditSearch').value.trim().toLowerCase();
+      const entId = document.getElementById('auditEntity').value;
+      const tone = document.getElementById('auditTone').value;
+      const month = document.getElementById('auditMonth').value;
+      const sort = document.getElementById('auditSort').value;
+      const onlyMentions = document.getElementById('auditOnlyMentions').checked;
+
+      let rows = DATA.articles.filter(a => {
+        if (onlyMentions && a.mentions.length === 0) return false;
+        if (month && a.yearMonth !== month) return false;
+        if (q && !a.title.toLowerCase().includes(q)) return false;
+        if (activePairFilter) {
+          const ids = new Set(a.mentions.map(m => m.entity_id));
+          if (!ids.has(activePairFilter[0]) || !ids.has(activePairFilter[1])) return false;
+        } else if (entId) {
+          const matched = a.mentions.find(m => m.entity_id === entId);
+          if (!matched) return false;
+          if (tone && matched.tone_role !== tone) return false;
+        } else if (tone) {
+          if (!a.mentions.some(m => m.tone_role === tone)) return false;
+        }
+        return true;
+      });
+
+      rows.sort((a, b) => {
+        if (sort === 'views_desc') return b.pageViewsTotal - a.pageViewsTotal;
+        if (sort === 'mentions_desc') return b.mentions.length - a.mentions.length || b.pageViewsTotal - a.pageViewsTotal;
+        return b.publishDate.localeCompare(a.publishDate);
+      });
+
+      document.getElementById('auditCounter').textContent = `Mostrando ${Math.min(rows.length, 250)} de ${fmtNum(rows.length)} titulares filtrados`;
+
+      document.getElementById('auditTableBody').innerHTML = rows.slice(0, 250).map(a => `
+        <tr class="hover:bg-slate-50 align-top">
+          <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${a.publishDate}</td>
+          <td class="px-4 py-3 font-medium text-slate-900">${a.title}</td>
+          <td class="px-4 py-3">
+            ${a.mentions.length ? `<div class="space-y-1.5">${a.mentions.map(m => {
+              const tm = TONE_META[m.tone_role] || TONE_META.neutro;
+              return `<div class="text-xs border rounded-lg px-2.5 py-1.5 ${tm.badge}">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-semibold">${m.canonical_name}</span>
+                  <span class="text-[10px] font-medium uppercase">${tm.short} · ${Math.round(m.confidence * 100)}%</span>
+                </div>
+                ${m.evidence ? `<div class="text-[11px] opacity-80 mt-0.5 italic">"${m.evidence}"</div>` : ''}
+              </div>`;
+            }).join('')}</div>` : '<span class="text-xs text-slate-300">Sin menciones del Top 30</span>'}
+          </td>
+          <td class="px-4 py-3 text-right text-xs text-slate-400 whitespace-nowrap">${fmtNum(a.pageViewsTotal)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function populateFilters() {
+      const entSel = document.getElementById('auditEntity');
+      entSel.innerHTML = '<option value="">Todos los políticos (Top 30)</option>' +
+        DATA.entities.map(e => `<option value="${e.entity_id}">${e.canonical_name} (${e.total_mentions})</option>`).join('');
+
+      const mSel = document.getElementById('auditMonth');
+      mSel.innerHTML = '<option value="">Todos los meses</option>' +
+        DATA.meta.months.map(m => `<option value="${m}">${fmtMonth(m)} 2026 (${m})</option>`).join('');
+    }
+
+    async function boot() {
+      if (window.REPORT_DATA) {
+        DATA = window.REPORT_DATA;
+      } else {
+        const res = await fetch('./report_data.json');
+        DATA = await res.json();
+      }
+
+      populateFilters();
+      renderHeaderAndKPIs();
+      renderEquidad();
+
+      document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.getElementById('scopeFilter').addEventListener('change', e => {
+        selectedScope = e.target.value;
+        selectedMonthlyIds.clear();
+        if (currentTab === 'equidad') renderEquidad();
+        if (currentTab === 'evolucion') renderEvolucion();
+        if (currentTab === 'cruces') renderCruces();
+      });
+      document.getElementById('toneSort').addEventListener('change', renderEquidad);
+      document.getElementById('monthlyMetric').addEventListener('change', renderEvolucion);
+      document.getElementById('matrixMetric').addEventListener('change', renderCruces);
+      ['auditSearch', 'auditEntity', 'auditTone', 'auditMonth', 'auditSort', 'auditOnlyMentions'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderAuditor);
+        document.getElementById(id).addEventListener('change', renderAuditor);
+      });
+    }
+
+    boot().catch(err => {
+      document.body.innerHTML = `<div class="p-8 text-rose-700">Error cargando datos del reporte: ${err.message}</div>`;
+    });
+  </script>
+</body>
+</html>
