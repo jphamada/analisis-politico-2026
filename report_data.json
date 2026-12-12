@@ -15,7 +15,7 @@
       "prompt": 210155,
       "output": 201897
     },
-    "report_generated_at": "2026-12-12T18:31:31.131Z",
+    "report_generated_at": "2026-12-12T18:44:43.589Z",
     "date_range": {
       "min": "2026-01-01",
       "max": "2026-12-12"
@@ -44,10 +44,10 @@
     "total_mentions": 2725,
     "global_tone": {
       "positivo_proactivo": 1081,
-      "neutro": 853,
-      "negativo_pasivo": 791
+      "neutro": 886,
+      "negativo_pasivo": 758
     },
-    "global_net_tone": 10.6,
+    "global_net_tone": 11.9,
     "equity": {
       "gini": 0.619,
       "hhi": 1235,
@@ -88,10 +88,10 @@
       "articles_with_mentions": 287,
       "total_mentions": 357,
       "positivo_proactivo": 125,
-      "neutro": 98,
-      "negativo_pasivo": 134,
+      "neutro": 120,
+      "negativo_pasivo": 112,
       "total_views": 1216337,
-      "net_tone": -2.5
+      "net_tone": 3.6
     },
     {
       "month": "2026-04",
@@ -99,10 +99,10 @@
       "articles_with_mentions": 223,
       "total_mentions": 268,
       "positivo_proactivo": 106,
-      "neutro": 62,
-      "negativo_pasivo": 100,
+      "neutro": 68,
+      "negativo_pasivo": 94,
       "total_views": 901947,
-      "net_tone": 2.2
+      "net_tone": 4.5
     },
     {
       "month": "2026-05",
@@ -110,10 +110,10 @@
       "articles_with_mentions": 179,
       "total_mentions": 215,
       "positivo_proactivo": 66,
-      "neutro": 64,
-      "negativo_pasivo": 85,
+      "neutro": 69,
+      "negativo_pasivo": 80,
       "total_views": 663809,
-      "net_tone": -8.8
+      "net_tone": -6.5
     },
     {
       "month": "2026-06",
@@ -1391,12 +1391,12 @@
       "full_dataset_matches": 64,
       "total_mentions": 64,
       "positivo_proactivo": 5,
-      "neutro": 20,
-      "negativo_pasivo": 39,
+      "neutro": 53,
+      "negativo_pasivo": 6,
       "pct_positivo": 7.8,
-      "pct_neutro": 31.3,
-      "pct_negativo": 60.9,
-      "net_tone": -53.1,
+      "pct_neutro": 82.8,
+      "pct_negativo": 9.4,
+      "net_tone": -1.6,
       "share_of_voice": 2.35,
       "avg_confidence": 0.93,
       "total_views": 159167,
@@ -1426,27 +1426,27 @@
           "month": "2026-03",
           "count": 31,
           "positivo_proactivo": 0,
-          "neutro": 9,
-          "negativo_pasivo": 22,
-          "net_tone": -71,
+          "neutro": 31,
+          "negativo_pasivo": 0,
+          "net_tone": 0,
           "views": 84265
         },
         {
           "month": "2026-04",
           "count": 10,
           "positivo_proactivo": 2,
-          "neutro": 2,
-          "negativo_pasivo": 6,
-          "net_tone": -40,
+          "neutro": 8,
+          "negativo_pasivo": 0,
+          "net_tone": 20,
           "views": 23943
         },
         {
           "month": "2026-05",
           "count": 8,
           "positivo_proactivo": 0,
-          "neutro": 3,
-          "negativo_pasivo": 5,
-          "net_tone": -62.5,
+          "neutro": 8,
+          "negativo_pasivo": 0,
+          "net_tone": 0,
           "views": 19889
         },
         {
@@ -4821,9 +4821,9 @@
       "entity_b": "federico_pelli",
       "name_b": "Federico Pelli",
       "count": 8,
-      "confrontacion": 8,
+      "confrontacion": 4,
       "gestion_alianza": 0,
-      "neutra_mixta": 0,
+      "neutra_mixta": 4,
       "total_views": 11926,
       "article_ids": [
         "art_00356",
@@ -4893,9 +4893,9 @@
       "entity_b": "lisandro_catalan",
       "name_b": "Lisandro Catalán",
       "count": 7,
-      "confrontacion": 6,
+      "confrontacion": 4,
       "gestion_alianza": 0,
-      "neutra_mixta": 1,
+      "neutra_mixta": 3,
       "total_views": 7854,
       "article_ids": [
         "art_00496",
@@ -5006,9 +5006,9 @@
       "entity_b": "osvaldo_jaldo",
       "name_b": "Osvaldo Jaldo",
       "count": 6,
-      "confrontacion": 5,
+      "confrontacion": 2,
       "gestion_alianza": 0,
-      "neutra_mixta": 1,
+      "neutra_mixta": 4,
       "total_views": 10384,
       "article_ids": [
         "art_00207",
@@ -5020,7 +5020,7 @@
       ],
       "pmi": -0.13,
       "avg_views": 1731,
-      "dominant_dynamic": "confrontacion"
+      "dominant_dynamic": "neutra_mixta"
     },
     {
       "entity_a": "lilia_lemoine",
@@ -5744,9 +5744,9 @@
       "entity_b": "soledad_molinuevo",
       "name_b": "Soledad Molinuevo",
       "count": 2,
-      "confrontacion": 2,
+      "confrontacion": 0,
       "gestion_alianza": 0,
-      "neutra_mixta": 0,
+      "neutra_mixta": 2,
       "total_views": 3102,
       "article_ids": [
         "art_00714",
@@ -5754,7 +5754,7 @@
       ],
       "pmi": 1.83,
       "avg_views": 1551,
-      "dominant_dynamic": "confrontacion"
+      "dominant_dynamic": "neutra_mixta"
     },
     {
       "entity_a": "karina_milei",
@@ -5852,9 +5852,9 @@
       "entity_b": "rossana_chahla",
       "name_b": "Rossana Chahla",
       "count": 2,
-      "confrontacion": 2,
+      "confrontacion": 1,
       "gestion_alianza": 0,
-      "neutra_mixta": 0,
+      "neutra_mixta": 1,
       "total_views": 7568,
       "article_ids": [
         "art_00129",
@@ -5942,9 +5942,9 @@
       "entity_b": "javier_milei",
       "name_b": "Javier Milei",
       "count": 2,
-      "confrontacion": 1,
+      "confrontacion": 0,
       "gestion_alianza": 0,
-      "neutra_mixta": 1,
+      "neutra_mixta": 2,
       "total_views": 3294,
       "article_ids": [
         "art_00554",
@@ -5952,7 +5952,7 @@
       ],
       "pmi": -2.14,
       "avg_views": 1647,
-      "dominant_dynamic": "confrontacion"
+      "dominant_dynamic": "neutra_mixta"
     },
     {
       "entity_a": "lisandro_catalan",
@@ -6983,7 +6983,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Federico Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 1,
           "evidence": "ataque de Pichón Segura",
           "canonical_name": "Federico Pelli"
@@ -7197,7 +7197,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Federico Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 1,
           "evidence": "Agredieron al diputado Federico Pelli",
           "canonical_name": "Federico Pelli"
@@ -7372,7 +7372,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 1,
           "evidence": "Agresión a Pelli",
           "canonical_name": "Federico Pelli"
@@ -9022,7 +9022,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Federico Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.95,
           "evidence": "ataque contra el diputado Federico Pelli",
           "canonical_name": "Federico Pelli"
@@ -9292,7 +9292,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Federico Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.95,
           "evidence": "denunciar la brutal agresión",
           "canonical_name": "Federico Pelli"
@@ -9424,7 +9424,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.9,
           "evidence": "cabezazo a Pelli",
           "canonical_name": "Federico Pelli"
@@ -10048,7 +10048,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Federico Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.95,
           "evidence": "Agresión a Federico Pelli",
           "canonical_name": "Federico Pelli"
@@ -11087,7 +11087,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 1,
           "evidence": "Pelli sufrió una brutal agresión",
           "canonical_name": "Federico Pelli"
@@ -11705,7 +11705,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.9,
           "evidence": "cabezazo a Pelli",
           "canonical_name": "Federico Pelli"
@@ -12049,7 +12049,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.9,
           "evidence": "Agresión a Pelli",
           "canonical_name": "Federico Pelli"
@@ -12479,7 +12479,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.95,
           "evidence": "agresión a Pelli",
           "canonical_name": "Federico Pelli"
@@ -12941,7 +12941,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Federico Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.95,
           "evidence": "agresión al diputado Federico Pelli",
           "canonical_name": "Federico Pelli"
@@ -13945,7 +13945,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Federico Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.9,
           "evidence": "agresión a Federico Pelli",
           "canonical_name": "Federico Pelli"
@@ -14542,7 +14542,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.9,
           "evidence": "cabezazo a Pelli",
           "canonical_name": "Federico Pelli"
@@ -14766,7 +14766,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Federico Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.9,
           "evidence": "tras la agresión en La Madrid",
           "canonical_name": "Federico Pelli"
@@ -14906,7 +14906,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Federico Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.95,
           "evidence": "tras la agresión a Federico Pelli",
           "canonical_name": "Federico Pelli"
@@ -15368,7 +15368,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.95,
           "evidence": "Agresión de Pichón Segura a Pelli",
           "canonical_name": "Federico Pelli"
@@ -15385,7 +15385,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.95,
           "evidence": "Pelli será operado otra vez",
           "canonical_name": "Federico Pelli"
@@ -16538,7 +16538,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 1,
           "evidence": "Agresión a Pelli",
           "canonical_name": "Federico Pelli"
@@ -19427,7 +19427,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.9,
           "evidence": "Rechazan un pedido",
           "canonical_name": "Federico Pelli"
@@ -21622,7 +21622,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Federico Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.9,
           "evidence": "agresión al diputado Federico Pelli",
           "canonical_name": "Federico Pelli"
@@ -21688,7 +21688,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.9,
           "evidence": "por la agresión al diputado Pelli",
           "canonical_name": "Federico Pelli"
@@ -23983,7 +23983,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Federico Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.95,
           "evidence": "Brutal agresión a Federico Pelli",
           "canonical_name": "Federico Pelli"
@@ -25095,7 +25095,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.9,
           "evidence": "Agresión al diputado Pelli",
           "canonical_name": "Federico Pelli"
@@ -28925,7 +28925,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Federico Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.9,
           "evidence": "agresión a Federico Pelli",
           "canonical_name": "Federico Pelli"
@@ -30804,7 +30804,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.9,
           "evidence": "agresión a Pelli",
           "canonical_name": "Federico Pelli"
@@ -31142,7 +31142,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Federico Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.9,
           "evidence": "Agresión a Federico Pelli",
           "canonical_name": "Federico Pelli"
@@ -34025,7 +34025,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Federico Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.95,
           "evidence": "agresión contra Federico Pelli",
           "canonical_name": "Federico Pelli"
@@ -45902,7 +45902,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Federico Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.9,
           "evidence": "Agresión a Federico Pelli",
           "canonical_name": "Federico Pelli"
@@ -47152,7 +47152,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Federico Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.9,
           "evidence": "agresión al diputado Federico Pelli",
           "canonical_name": "Federico Pelli"
@@ -53649,7 +53649,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Federico Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.95,
           "evidence": "repudiaron la agresión al diputado",
           "canonical_name": "Federico Pelli"
@@ -55875,7 +55875,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Federico Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.95,
           "evidence": "repudió la agresión al diputado",
           "canonical_name": "Federico Pelli"
@@ -68254,7 +68254,7 @@
         {
           "entity_id": "federico_pelli",
           "matched_text": "Pelli",
-          "tone_role": "negativo_pasivo",
+          "tone_role": "neutro",
           "confidence": 0.9,
           "evidence": "tras la agresión que sufrió",
           "canonical_name": "Federico Pelli"
